@@ -1,103 +1,112 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>other half - LINK</title>
+<title>6 POSES - 1 SONG - 2 CITIES</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f2ede6;min-height:100vh;padding-bottom:40px}
-.top{font-size:11px;letter-spacing:2px;padding:14px 16px;display:flex;justify-content:space-between}
-.wrap{width:500px;max-width:94vw;margin:0 auto;text-align:center}
-h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
-.sub{font-size:13px;line-height:1.5;color:#333}
-.mode{display:flex;background:#fff;border:1.5px solid #000;border-radius:999px;overflow:hidden;margin:14px 0}
-.mode button{flex:1;border:none;background:transparent;padding:11px;font-weight:800;cursor:pointer;font-size:13px}
-.mode button.active{background:#000;color:#fff}
-.filter{display:flex;gap:8px;margin:10px 0}
-.filter button{flex:1;border:1.5px solid #000;background:#fff;padding:9px;border-radius:999px;font-weight:800;cursor:pointer}
-.filter button.active{background:#ff5a5a;color:#fff;border-color:#ff5a5a}
-#previewWrap{width:100%;height:360px;background:#000;position:relative;border-radius:12px;overflow:hidden;border:3px solid #000;margin-top:6px}
-#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
-#video.bw{filter:grayscale(1) contrast(1.15)}
-#video.colour{filter:contrast(1.08) saturate(1.25)}
-#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:900;color:#fff;text-shadow:0 0 20px #000;background:rgba(0,0,0,.35);z-index:99}
-#poseLabel{position:absolute;top:10px;left:10px;background:#ff5a5a;color:#fff;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;z-index:5}
-#lyric{font-size:26px;line-height:1.1;font-weight:900;margin:14px 0 4px;min-height:86px}
-.btn{background:#000;color:#fff;border:none;padding:14px;border-radius:999px;font-weight:800;cursor:pointer;width:100%;margin-top:8px;font-size:14px}
-.btn.ghost{background:#fff;color:#000;border:1.5px solid #000}
-.btn.pink{background:#ff5a5a}
-#status{text-align:center;font-weight:700;margin-top:10px;min-height:20px;font-size:13px}
-#deviceInfo{font-size:11px;color:#888;margin-top:6px}
-.strip{width:100%;background:#fff;padding:12px;box-shadow:0 20px 40px rgba(0,0,0,.15);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.frame{width:100%;height:170px;background:#222;overflow:hidden;position:relative;border-radius:6px}
-.frame img{width:100%;height:100%;object-fit:cover;display:block}
-.frame .empty{display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:11px;text-align:center;line-height:1.5}
-.frame .num{position:absolute;top:5px;right:7px;color:#fff;font-weight:900;text-shadow:0 0 5px #000}
-.poses{font-size:12px;font-weight:700;margin-top:12px;line-height:1.6}
-#linkBox{display:none;background:#fff;border:1.5px solid #000;border-radius:12px;padding:12px;margin-top:10px}
-#linkInput{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;font-size:12px}
-@media(max-width:600px){h1{font-size:34px}#previewWrap{height:300px}.frame{height:150px}#lyric{font-size:22px}}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5efe6;padding:15px;text-align:center}
+h1{font-size:32px;line-height:1.1;margin:15px 0 5px}
+p{font-size:14px;color:#555;margin-bottom:12px}
+.row{display:flex;gap:10px;margin:10px 0}
+button{flex:1;padding:14px;border-radius:30px;border:1px solid #000;font-weight:bold;font-size:15px;cursor:pointer;background:#fff}
+button.active{background:#000;color:#fff}
+button.red{background:#f28b8b;border:none}
+#box{width:100%;aspect-ratio:3/4;background:#000;border-radius:15px;overflow:hidden;position:relative;margin:12px 0}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#msg{background:#fff;padding:10px;border-radius:10px;font-size:14px;margin:10px 0;min-height:40px}
+#startBtn{background:#000;color:#fff;width:100%;padding:16px;border-radius:30px;font-size:16px}
+#lyrics{font-size:26px;font-weight:900;line-height:1.2;margin:15px 0}
+canvas{display:none}
 </style>
 </head>
 <body>
-<div class="top"><span>other half</span><span>6 POSES - 1 SONG - 2 CITIES</span></div>
-<div class="wrap">
+<p>other half &nbsp;&nbsp;&nbsp; 6 POSES &nbsp; 1 SONG &nbsp; 2 CITIES</p>
 <h1>6 POSES<br>1 SONG<br>2 CITIES</h1>
-<p class="sub">Left side is your 3, right side is friend's 3.</p>
-<div class="mode"><button id="soloBtn" onclick="setMode('solo')">SOLO - 6</button><button id="duoBtn" class="active" onclick="setMode('duo')">DUO - 3 + 3</button></div>
-<div class="filter"><button id="colourBtn" class="active" onclick="setFilter('colour')">COLOUR</button><button id="bwBtn" onclick="setFilter('bw')">B&W</button></div>
-<div id="previewWrap">
-<video id="video" class="colour" autoplay playsinline muted></video>
-<div id="poseLabel">POSE 1 - Heart</div>
-<div id="count">3</div>
-</div>
-<h2 id="lyric">LAST CHRISTMAS<br>I GAVE YOU<br>MY HEART</h2>
-<p style="font-size:12px;color:#666">Wham! - Last Christmas | <span id="poseInfo">Pose 1 / 6</span></p>
-<p class="poses">1. Heart &nbsp; 2. Cheek &nbsp; 3. Peace<br>4. Pout &nbsp; 5. Hug &nbsp; 6. Kiss</p>
-<p id="friendInfo" style="color:#ff5a5a;font-weight:bold;font-size:13px"></p>
-<button class="btn" onclick="startBooth()">START BOOTH</button>
-<button class="btn ghost" onclick="retake()">RETAKE</button>
-<div id="status">Allow camera, then press START</div>
-<p id="deviceInfo"></p>
-<div class="strip" id="strip"></div>
+<p>Left side is your 3, right side is friend's 3.</p>
 
-<div id="linkBox"><p style="font-weight:800;font-size:13px">Link ready! Soumi ke pathao:</p><input id="linkInput" readonly><button class="btn pink" onclick="copyLink()">📋 COPY LINK - SEND TO SOUMI</button><p style="font-size:11px;color:#666;margin-top:6px">Soumi or 3te tullei ei page ei auto final hoye jabe.</p></div>
-
-<button class="btn pink" id="linkBtn" onclick="makeLink()">🔗 CREATE LINK - SEND TO FRIEND</button>
-<button class="btn" onclick="downloadStrip()">DOWNLOAD STRIP</button>
+<div class="row">
+<button id="soloBtn" class="active" onclick="setMode('solo')">SOLO - 6</button>
+<button id="duoBtn" onclick="setMode('duo')">DUO - 3+3</button>
 </div>
-<canvas id="canvas" style="display:none"></canvas>
+<div class="row">
+<button id="colBtn" class="red active" onclick="setColor('color')">COLOUR</button>
+<button id="bwBtn" onclick="setColor('bw')">B&W</button>
+</div>
+
+<div id="box">
+<video id="cam" autoplay muted playsinline></video>
+</div>
+
+<div id="lyrics">LAST CHRISTMAS<br>I GAVE YOU<br>MY HEART</div>
+<p>Wham! - Last Christmas | Pose <span id="poseNum">1</span> / 6<br>1. Heart &nbsp; 2. Cheek &nbsp; 3. Peace<br>4. Pout &nbsp; 5. Hug &nbsp; 6. Kiss</p>
+
+<div id="msg">Camera off. Press START BOOTH below.</div>
+<button id="startBtn" onclick="startCam()">START BOOTH</button>
+<br><br>
+<button onclick="takePhoto()" style="width:100%;padding:16px;border-radius:30px;background:#f28b8b;border:none;font-weight:bold">📸 TAKE PHOTO</button>
+<br><br>
+<button onclick="downloadStrip()" style="width:100%;padding:16px;border-radius:30px;background:#000;color:#fff;font-weight:bold">DOWNLOAD STRIP</button>
+
+<canvas id="canvas"></canvas>
 <script>
-const poses=["Heart","Cheek","Peace","Pout","Hug","Kiss"];
-const lyrics=["LAST CHRISTMAS<br>I GAVE YOU<br>MY HEART","BUT THE VERY<br>NEXT DAY YOU<br>GAVE IT AWAY","THIS YEAR TO<br>SAVE ME FROM<br>TEARS","I'LL GIVE IT TO<br>SOMEONE<br>SPECIAL","ONCE BITTEN<br>AND TWICE SHY","I KEEP MY DISTANCE<br>BUT YOU STILL<br>CATCH MY EYE"];
-const IS_PHONE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||window.innerWidth<768;
-const CAP_W=IS_PHONE?480:640; const CAP_H=IS_PHONE?640:480;
-document.getElementById('deviceInfo').textContent=IS_PHONE?"Phone mode - tall frame":"Laptop mode - wide frame";
-let mode='duo',filterMode='colour',photos=[null,null,null,null,null,null],taking=false,stream=null,room=null,iam=1;
-const params=new URLSearchParams(location.search);
-if(params.get('room')){room=params.get('room');iam=2;}
-const video=document.getElementById('video'); const strip=document.getElementById('strip');
-function setFilter(f){filterMode=f;document.getElementById('colourBtn').classList.toggle('active',f==='colour');document.getElementById('bwBtn').classList.toggle('active',f==='bw');video.className=f;}
-function setMode(m){mode=m;document.getElementById('soloBtn').classList.toggle('active',m==='solo');document.getElementById('duoBtn').classList.toggle('active',m==='duo');retake();}
-function buildStrip(){strip.innerHTML='';const order=[0,3,1,4,2,5];order.forEach(i=>{const d=document.createElement('div');d.className='frame';if(photos[i])d.innerHTML=`<img src="${photos[i]}"><span class="num">${i+1}</span>`;else d.innerHTML=`<div class="empty">POSE ${i+1}<br>${poses[i]}<br>${i<3?'YOU':'FRIEND'}</div>`;strip.appendChild(d);});}
-async function initCam(){
-  document.getElementById('status').textContent="Camera chesta korchi...";
+let stream=null, photos=[], pose=1, mode='solo', color='color';
+const video=document.getElementById('cam');
+const msg=document.getElementById('msg');
+
+async function startCam(){
+  msg.innerText="Camera chaoa hocche... Allow chapoo...";
   try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      msg.innerText="Ei browser e camera support kore na. Chrome diye kholo.";
+      return;
+    }
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
     video.srcObject=stream;
     await video.play();
-    document.getElementById('status').textContent="Camera ready! Press START";
-    return true;
+    msg.innerText="Camera ON! Ebar TAKE PHOTO chapo. Pose: "+pose;
   }catch(e){
-    alert("Camera Error: "+e.name+" - "+e.message+"\n\nChrome > 3 dot > Settings > Site settings > Camera > Blocked theke site ta Allow koro");
-    document.getElementById('status').textContent="Camera Blocked! Uporer niyom e Allow koro";
-    return false;
+    msg.innerText="Camera khulche na: "+e.name+" - "+e.message+". Chrome Settings > Site settings > Camera > Allow koro, tarpor refresh dao.";
+    alert("Camera Error: "+e.message);
   }
 }
-function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
-function capture(){const W=CAP_W,H=CAP_H,canvas=document.getElementById('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');const vw=video.videoWidth,vh=video.videoHeight;if(!vw){alert("Camera not ready yet, wait 2 sec and press START again");return null;}const scale=Math.max(W/vw,H/vh);const sw=W/scale,sh=H/scale,sx=(vw-sw)/2,sy=(vh-sh)/2;ctx.save();ctx.translate(W,0);ctx.scale(-1,1);if(filterMode==='bw')ctx.filter='grayscale(1) contrast(1.15)';else ctx.filter='contrast(1.08) saturate(1.25)';ctx.drawImage(video,sx,sy,sw,sh,0,0,W,H);ctx.restore();return canvas.toDataURL('image/jpeg',0.72);}
-async function startBooth(){const ok=await initCam();if(!ok)return;if(taking)return;taking=true;let startFrom=0,total=6;if(mode==='duo'){if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){startFrom=3;total=3;}else{startFrom=0;total=3;}}for(let i=startFrom;i<startFrom+total;i++){document.getElementById('lyric').innerHTML=lyrics[i];document.getElementById('poseInfo').textContent=`Pose ${i+1} / 6 - ${poses[i]}`;document.getElementById('poseLabel').textContent=`POSE ${i+1} - ${poses[i]}`;document.getElementById('status').textContent=`Pose ${i+1} - ${poses[i]} - Get ready!`;await sleep(1000);const countEl=document.getElementById('count');for(let c=3;c>=1;c--){countEl.style.display='flex';countEl.textContent=c;await sleep(700);}countEl.style.display='none';const pic=capture();if(pic){photos[i]=pic;buildStrip();}await sleep(400);}taking=false;const done=photos.filter(Boolean).length;if(mode==='duo'&&done===3){document.getElementById('status').textContent="Your 3 done! Press CREATE LINK";}else if(done>=6){document.getElementById('status').textContent="Done! Download it";if(iam===2&&room){await uploadSecond();}} }
-function retake(){photos=[null,null,null,null,null,null];taking=false;document.getElementById('lyric').innerHTML=lyrics[0];document.getElementById('poseInfo').textContent="Pose 1 / 6";document.getElementById('status').textContent="Press START to begin";document.getElementById('poseLabel').textContent="POSE 1 - Heart";document.getElementById('linkBox').style.display='none';buildStrip();}
-function small(p){return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=320;c.height=IS_PHONE?427:
+function setMode(m){mode=m;document.getElementById('soloBtn').classList.toggle('active',m=='solo');document.getElementById('duoBtn').classList.toggle('active',m=='duo');}
+function setColor(c){color=c;document.getElementById('colBtn').classList.toggle('active',c=='color');document.getElementById('bwBtn').classList.toggle('active',c=='bw');}
+function takePhoto(){
+  if(!stream){msg.innerText="Age START BOOTH chapo!";startCam();return;}
+  const c=document.getElementById('canvas');
+  c.width=video.videoWidth; c.height=video.videoHeight;
+  const ctx=c.getContext('2d');
+  if(color=='bw'){ctx.filter='grayscale(1)';}
+  ctx.drawImage(video,0,0);
+  photos.push(c.toDataURL('image/jpeg'));
+  pose++; if(pose>6) pose=6;
+  document.getElementById('poseNum').innerText=pose;
+  msg.innerText="Photo "+photos.length+" tola hoye geche! Ar "+(6-photos.length)+" ta baki.";
+  if(photos.length>=6){msg.innerText="6 ta hoye geche! DOWNLOAD STRIP chapo.";}
+}
+function downloadStrip(){
+  if(photos.length==0){msg.innerText="Age photo tolo!";return;}
+  const c=document.getElementById('canvas');
+  const w=600, h=200*photos.length+100;
+  c.width=w; c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5efe6'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#000'; ctx.font='bold 24px Arial'; ctx.textAlign='center';
+  ctx.fillText('6 POSES - 1 SONG - 2 CITIES',w/2,40);
+  let y=60;
+  photos.forEach(p=>{
+    const img=new Image(); img.src=p;
+    img.onload=()=>{ctx.drawImage(img,50,y,500,180);};
+    y+=200;
+  });
+  setTimeout(()=>{
+    const a=document.createElement('a');
+    a.download='photobooth-strip.jpg'; a.href=c.toDataURL('image/jpeg'); a.click();
+    msg.innerText="Download hoye geche!";
+  },500);
+}
+</script>
+</body>
+</html>
