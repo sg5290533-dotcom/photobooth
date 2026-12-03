@@ -6,107 +6,152 @@
 <title>6 POSES - 1 SONG - 2 CITIES</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f5efe6;padding:15px;text-align:center}
-h1{font-size:32px;line-height:1.1;margin:15px 0 5px}
-p{font-size:14px;color:#555;margin-bottom:12px}
-.row{display:flex;gap:10px;margin:10px 0}
-button{flex:1;padding:14px;border-radius:30px;border:1px solid #000;font-weight:bold;font-size:15px;cursor:pointer;background:#fff}
-button.active{background:#000;color:#fff}
-button.red{background:#f28b8b;border:none}
-#box{width:100%;aspect-ratio:3/4;background:#000;border-radius:15px;overflow:hidden;position:relative;margin:12px 0}
-video{width:100%;height:100%;object-fit:cover;display:block}
-#msg{background:#fff;padding:10px;border-radius:10px;font-size:14px;margin:10px 0;min-height:40px}
-#startBtn{background:#000;color:#fff;width:100%;padding:16px;border-radius:30px;font-size:16px}
-#lyrics{font-size:26px;font-weight:900;line-height:1.2;margin:15px 0}
+body{background:#f5efe6;display:flex;justify-content:center;padding:12px}
+.wrap{width:100%;max-width:420px;text-align:center}
+.top{font-size:11px;letter-spacing:1px;color:#666;margin:10px 0}
+h1{font-size:36px;line-height:1.05;letter-spacing:-1px}
+.sub{font-size:13px;color:#666;margin:8px 0 12px}
+.row{display:flex;gap:8px;margin:8px 0}
+.row button{flex:1;padding:13px;border-radius:25px;border:1px solid #000;background:#fff;font-weight:bold;font-size:14px;cursor:pointer}
+.row button.active{background:#000;color:#fff}
+.row button.pink{background:#f28b8b;border:none}
+.row button.pink.active{background:#e11d48;color:#fff}
+#box{width:100%;aspect-ratio:3/4;background:#111;border-radius:14px;overflow:hidden;position:relative;margin:10px 0}
+#cam{width:100%;height:100%;object-fit:cover;display:block;background:#111}
+#badge{position:absolute;top:10px;left:10px;background:#f28b8b;color:#fff;font-size:12px;font-weight:bold;padding:6px 12px;border-radius:20px}
+#msg{background:#fff;border-radius:10px;padding:10px;font-size:13px;min-height:38px;margin:8px 0}
+#lyrics{font-size:28px;font-weight:900;line-height:1.15;margin:12px 0 6px}
+.poses{font-size:12px;color:#666;line-height:1.5}
+.big{width:100%;padding:15px;border-radius:30px;border:none;font-size:15px;font-weight:bold;cursor:pointer;margin:6px 0}
+.black{background:#000;color:#fff}
+.pinkbtn{background:#f28b8b;color:#000}
 canvas{display:none}
+#stripPreview{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+#stripPreview img{width:80px;height:106px;object-fit:cover;border-radius:8px;border:2px solid #fff}
 </style>
 </head>
 <body>
-<p>other half &nbsp;&nbsp;&nbsp; 6 POSES &nbsp; 1 SONG &nbsp; 2 CITIES</p>
+<div class="wrap">
+<div class="top">other half &nbsp;•&nbsp; 6 POSES &nbsp; 1 SONG &nbsp; 2 CITIES</div>
 <h1>6 POSES<br>1 SONG<br>2 CITIES</h1>
-<p>Left side is your 3, right side is friend's 3.</p>
+<div class="sub">Left side is your 3, right side is friend's 3.</div>
 
 <div class="row">
 <button id="soloBtn" class="active" onclick="setMode('solo')">SOLO - 6</button>
 <button id="duoBtn" onclick="setMode('duo')">DUO - 3+3</button>
 </div>
 <div class="row">
-<button id="colBtn" class="red active" onclick="setColor('color')">COLOUR</button>
+<button id="colBtn" class="pink active" onclick="setColor('color')">COLOUR</button>
 <button id="bwBtn" onclick="setColor('bw')">B&W</button>
 </div>
 
 <div id="box">
 <video id="cam" autoplay muted playsinline></video>
+<div id="badge">POSE <span id="badgePose">1</span> - HEART</div>
 </div>
 
 <div id="lyrics">LAST CHRISTMAS<br>I GAVE YOU<br>MY HEART</div>
-<p>Wham! - Last Christmas | Pose <span id="poseNum">1</span> / 6<br>1. Heart &nbsp; 2. Cheek &nbsp; 3. Peace<br>4. Pout &nbsp; 5. Hug &nbsp; 6. Kiss</p>
+<div class="poses">Wham! - Last Christmas | Pose <span id="poseNum">1</span> / 6<br>1. Heart &nbsp; 2. Cheek &nbsp; 3. Peace<br>4. Pout &nbsp; 5. Hug &nbsp; 6. Kiss</div>
 
-<div id="msg">Camera off. Press START BOOTH below.</div>
-<button id="startBtn" onclick="startCam()">START BOOTH</button>
-<br><br>
-<button onclick="takePhoto()" style="width:100%;padding:16px;border-radius:30px;background:#f28b8b;border:none;font-weight:bold">📸 TAKE PHOTO</button>
-<br><br>
-<button onclick="downloadStrip()" style="width:100%;padding:16px;border-radius:30px;background:#000;color:#fff;font-weight:bold">DOWNLOAD STRIP</button>
+<div id="msg">Press START BOOTH, then Allow camera.</div>
+<button class="big black" onclick="startCam()">START BOOTH</button>
+<button class="big pinkbtn" onclick="takePhoto()">📸 TAKE PHOTO</button>
+<button class="big black" onclick="downloadStrip()">⬇ DOWNLOAD STRIP</button>
+<button class="big" style="background:#fff;border:1px solid #000" onclick="retake()">↺ RETAKE LAST</button>
+<div id="stripPreview"></div>
+<p style="font-size:11px;color:#999;margin:12px 0">If camera stays black: Click 🔒 in address bar → Camera → Allow → Reload</p>
+</div>
 
 <canvas id="canvas"></canvas>
 <script>
-let stream=null, photos=[], pose=1, mode='solo', color='color';
+let stream=null, photos=[], pose=1, mode='solo', colorMode='color';
 const video=document.getElementById('cam');
 const msg=document.getElementById('msg');
+const poseNames=["HEART","CHEEK","PEACE","POUT","HUG","KISS"];
 
 async function startCam(){
   msg.innerText="Camera chaoa hocche... Allow chapoo...";
   try{
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      msg.innerText="Ei browser e camera support kore na. Chrome diye kholo.";
+      msg.innerText="Ei browser e camera cholbe na. Chrome diye kholo.";
       return;
     }
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); }
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1080},height:{ideal:1440}},audio:false});
     video.srcObject=stream;
     await video.play();
-    msg.innerText="Camera ON! Ebar TAKE PHOTO chapo. Pose: "+pose;
+    msg.innerText="Camera ON! Ebar TAKE PHOTO chapo.";
   }catch(e){
-    msg.innerText="Camera khulche na: "+e.name+" - "+e.message+". Chrome Settings > Site settings > Camera > Allow koro, tarpor refresh dao.";
-    alert("Camera Error: "+e.message);
+    msg.innerText="Camera khulche na: "+e.name+". Lock icon → Camera → Allow → Reload dao. Error: "+e.message;
+    alert("Camera Error: "+e.message+"\n\nLock icon e giye Camera Allow koro.");
   }
 }
-function setMode(m){mode=m;document.getElementById('soloBtn').classList.toggle('active',m=='solo');document.getElementById('duoBtn').classList.toggle('active',m=='duo');}
-function setColor(c){color=c;document.getElementById('colBtn').classList.toggle('active',c=='color');document.getElementById('bwBtn').classList.toggle('active',c=='bw');}
-function takePhoto(){
-  if(!stream){msg.innerText="Age START BOOTH chapo!";startCam();return;}
-  const c=document.getElementById('canvas');
-  c.width=video.videoWidth; c.height=video.videoHeight;
-  const ctx=c.getContext('2d');
-  if(color=='bw'){ctx.filter='grayscale(1)';}
-  ctx.drawImage(video,0,0);
-  photos.push(c.toDataURL('image/jpeg'));
-  pose++; if(pose>6) pose=6;
+function setMode(m){
+  mode=m;
+  document.getElementById('soloBtn').classList.toggle('active',m=='solo');
+  document.getElementById('duoBtn').classList.toggle('active',m=='duo');
+}
+function setColor(c){
+  colorMode=c;
+  document.getElementById('colBtn').classList.toggle('active',c=='color');
+  document.getElementById('bwBtn').classList.toggle('active',c=='bw');
+  video.style.filter = c=='bw' ? 'grayscale(1)' : 'none';
+}
+function updatePose(){
   document.getElementById('poseNum').innerText=pose;
-  msg.innerText="Photo "+photos.length+" tola hoye geche! Ar "+(6-photos.length)+" ta baki.";
-  if(photos.length>=6){msg.innerText="6 ta hoye geche! DOWNLOAD STRIP chapo.";}
+  document.getElementById('badgePose').innerText=pose;
+  document.getElementById('badge').innerHTML="POSE "+pose+" - "+poseNames[pose-1];
+}
+function takePhoto(){
+  if(!stream){ msg.innerText="Age START BOOTH chapo!"; startCam(); return; }
+  if(photos.length>=6){ msg.innerText="6 ta hoye geche! DOWNLOAD chapo."; return; }
+  const c=document.getElementById('canvas');
+  c.width=video.videoWidth||720; c.height=video.videoHeight||960;
+  const ctx=c.getContext('2d');
+  ctx.filter = colorMode=='bw' ? 'grayscale(1)' : 'none';
+  ctx.drawImage(video,0,0,c.width,c.height);
+  photos.push(c.toDataURL('image/jpeg',0.9));
+  const img=document.createElement('img'); img.src=photos[photos.length-1];
+  document.getElementById('stripPreview').appendChild(img);
+  if(pose<6) pose++;
+  updatePose();
+  msg.innerText="Photo "+photos.length+" tola holo! Baki: "+(6-photos.length);
+  if(photos.length==6) msg.innerText="6 ta complete! DOWNLOAD STRIP chapo.";
+}
+function retake(){
+  if(photos.length==0) return;
+  photos.pop();
+  document.getElementById('stripPreview').lastChild.remove();
+  if(pose>1) pose--;
+  updatePose();
+  msg.innerText="Last photo delete holo. Abar tolo.";
 }
 function downloadStrip(){
-  if(photos.length==0){msg.innerText="Age photo tolo!";return;}
+  if(photos.length==0){ msg.innerText="Age photo tolo!"; return; }
   const c=document.getElementById('canvas');
-  const w=600, h=200*photos.length+100;
-  c.width=w; c.height=h;
+  const W=600, PH=220, H=120+photos.length*PH+60;
+  c.width=W; c.height=H;
   const ctx=c.getContext('2d');
-  ctx.fillStyle='#f5efe6'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#000'; ctx.font='bold 24px Arial'; ctx.textAlign='center';
-  ctx.fillText('6 POSES - 1 SONG - 2 CITIES',w/2,40);
-  let y=60;
-  photos.forEach(p=>{
-    const img=new Image(); img.src=p;
-    img.onload=()=>{ctx.drawImage(img,50,y,500,180);};
-    y+=200;
+  ctx.fillStyle='#f5efe6'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#000'; ctx.font='bold 26px Arial'; ctx.textAlign='center';
+  ctx.fillText('6 POSES - 1 SONG - 2 CITIES',W/2,50);
+  ctx.font='14px Arial'; ctx.fillStyle='#666';
+  ctx.fillText(mode=='solo'?'SOLO - 6':'DUO - 3+3',W/2,80);
+  let loaded=0;
+  photos.forEach((p,i)=>{
+    const im=new Image(); im.src=p;
+    im.onload=()=>{
+      ctx.drawImage(im,50,100+i*PH,500,200);
+      loaded++;
+      if(loaded==photos.length){
+        const a=document.createElement('a');
+        a.download='photobooth-strip.jpg'; a.href=c.toDataURL('image/jpeg',0.95); a.click();
+        msg.innerText="Download hoye geche!";
+      }
+    }
   });
-  setTimeout(()=>{
-    const a=document.createElement('a');
-    a.download='photobooth-strip.jpg'; a.href=c.toDataURL('image/jpeg'); a.click();
-    msg.innerText="Download hoye geche!";
-  },500);
 }
+updatePose();
 </script>
 </body>
 </html>
