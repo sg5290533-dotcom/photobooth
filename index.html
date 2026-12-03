@@ -148,15 +148,22 @@ async function copyShareLink(){
   if(!photos[0]){ const invite=location.href.split('#')[0]; await navigator.clipboard.writeText(invite); alert("Take 3 photos first! Invite link copied."); return; }
   document.getElementById('status').textContent="Making short link...";
   const data={photos:photos.slice(0,3), name:myName, filter:filterMode};
-try{
-    const r=await fetch('https://api.jsonstorage.net/v1/json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const half=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const longLink=location.href.split('#')[0]+'#half='+encodeURIComponent(half);
+  try{
+    const r=await fetch('https://cleanuri.com/api/v1/shorten',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'url='+encodeURIComponent(longLink)});
     const j=await r.json();
-    const id=(j.uri||'').split('/').pop();
-    const link=location.href.split('#')[0]+'#id='+id;
-    await navigator.clipboard.writeText(link);
-    document.getElementById('status').textContent="Short link copied! Send to friend";
-    alert("Short link copied!");
-  }catch(e){ alert("Network problem! Try again."); }
+    if(j.result_url){
+      await navigator.clipboard.writeText(j.result_url);
+      document.getElementById('status').textContent="Short link copied! Send to friend";
+      alert("Short link copied!");
+      return;
+    }
+    throw new Error('no short');
+  }catch(e){
+    await navigator.clipboard.writeText(longLink);
+    alert("Shortener busy, long link copied - quality full, will still work!");
+  }
 }
 function loadFromLink(){
   if(location.hash.startsWith('#id=')){
