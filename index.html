@@ -76,8 +76,8 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 const poses=["Heart","Cheek","Peace","Pout","Hug","Kiss"];
 const lyrics=["LAST CHRISTMAS<br>I GAVE YOU<br>MY HEART","BUT THE VERY<br>NEXT DAY YOU<br>GAVE IT AWAY","THIS YEAR TO<br>SAVE ME FROM<br>TEARS","I'LL GIVE IT TO<br>SOMEONE<br>SPECIAL","ONCE BITTEN<br>AND TWICE SHY","I KEEP MY DISTANCE<br>BUT YOU STILL<br>CATCH MY EYE"];
 const IS_PHONE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
-const CAP_W = IS_PHONE ? 480 : 640;
-const CAP_H = IS_PHONE ? 640 : 480;
+const CAP_W = IS_PHONE ? 200 : 240;
+const CAP_H = IS_PHONE ? 260 : 200;
 document.getElementById('deviceInfo').textContent = IS_PHONE ? "Phone mode - tall frame" : "Laptop mode - wide frame";
 let mode='duo', filterMode='colour', photos=[null,null,null,null,null,null], taking=false, stream=null, myName='You', friendName='Friend';
 const video=document.getElementById('video');
