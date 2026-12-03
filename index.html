@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -81,7 +82,20 @@ const video=document.getElementById('video'); const strip=document.getElementByI
 function setFilter(f){filterMode=f;document.getElementById('colourBtn').classList.toggle('active',f==='colour');document.getElementById('bwBtn').classList.toggle('active',f==='bw');video.className=f;}
 function setMode(m){mode=m;document.getElementById('soloBtn').classList.toggle('active',m==='solo');document.getElementById('duoBtn').classList.toggle('active',m==='duo');retake();}
 function buildStrip(){strip.innerHTML='';const order=[0,3,1,4,2,5];order.forEach(i=>{const d=document.createElement('div');d.className='frame';if(photos[i])d.innerHTML=`<img src="${photos[i]}"><span class="num">${i+1}</span>`;else d.innerHTML=`<div class="empty">POSE ${i+1}<br>${poses[i]}<br>${i<3?'YOU':'FRIEND'}</div>`;strip.appendChild(d);});}
-async function initCam(){if(stream)return true;try{if(IS_PHONE)stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:1280}},audio:false});else stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await new Promise(r=>video.onloadedmetadata=r);await video.play();document.getElementById('status').textContent="Camera ready! Press START";return true;}catch(e){alert("Please Allow camera");return false;}}
+async function initCam(){
+  document.getElementById('status').textContent="Camera chesta korchi...";
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    video.srcObject=stream;
+    await video.play();
+    document.getElementById('status').textContent="Camera ready! Press START";
+    return true;
+  }catch(e){
+    alert("Camera Error: "+e.name+" - "+e.message+"\n\nChrome > 3 dot > Settings > Site settings > Camera > Blocked theke site ta Allow koro");
+    document.getElementById('status').textContent="Camera Blocked! Uporer niyom e Allow koro";
+    return false;
+  }
+}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 function capture(){const W=CAP_W,H=CAP_H,canvas=document.getElementById('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');const vw=video.videoWidth,vh=video.videoHeight;if(!vw){alert("Camera not ready yet, wait 2 sec and press START again");return null;}const scale=Math.max(W/vw,H/vh);const sw=W/scale,sh=H/scale,sx=(vw-sw)/2,sy=(vh-sh)/2;ctx.save();ctx.translate(W,0);ctx.scale(-1,1);if(filterMode==='bw')ctx.filter='grayscale(1) contrast(1.15)';else ctx.filter='contrast(1.08) saturate(1.25)';ctx.drawImage(video,sx,sy,sw,sh,0,0,W,H);ctx.restore();return canvas.toDataURL('image/jpeg',0.72);}
 async function startBooth(){const ok=await initCam();if(!ok)return;if(taking)return;taking=true;let startFrom=0,total=6;if(mode==='duo'){if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){startFrom=3;total=3;}else{startFrom=0;total=3;}}for(let i=startFrom;i<startFrom+total;i++){document.getElementById('lyric').innerHTML=lyrics[i];document.getElementById('poseInfo').textContent=`Pose ${i+1} / 6 - ${poses[i]}`;document.getElementById('poseLabel').textContent=`POSE ${i+1} - ${poses[i]}`;document.getElementById('status').textContent=`Pose ${i+1} - ${poses[i]} - Get ready!`;await sleep(1000);const countEl=document.getElementById('count');for(let c=3;c>=1;c--){countEl.style.display='flex';countEl.textContent=c;await sleep(700);}countEl.style.display='none';const pic=capture();if(pic){photos[i]=pic;buildStrip();}await sleep(400);}taking=false;const done=photos.filter(Boolean).length;if(mode==='duo'&&done===3){document.getElementById('status').textContent="Your 3 done! Press CREATE LINK";}else if(done>=6){document.getElementById('status').textContent="Done! Download it";if(iam===2&&room){await uploadSecond();}} }
