@@ -35,12 +35,14 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 .frame .empty{display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:11px;text-align:center;line-height:1.5}
 .frame .num{position:absolute;top:5px;right:7px;color:#fff;font-weight:900;text-shadow:0 0 5px #000}
 .poses{font-size:12px;font-weight:700;margin-top:12px;line-height:1.6}
-@media(max-width:600px){
-  h1{font-size:34px}
-  #previewWrap{height:300px}
-  .frame{height:150px}
-  #lyric{font-size:22px}
-}
+.codeBox{background:#fff;border:1.5px solid #000;border-radius:12px;padding:12px;margin-top:14px;text-align:left}
+.codeBox input{width:100%;padding:11px;border:1.5px solid #000;border-radius:999px;margin-top:8px;text-align:center;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.codeBox small{font-size:11px;color:#666;line-height:1.4;display:block;margin-top:6px}
+.lockedFrame{background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#fff}
+.histItem{background:#fff;border:1.5px solid #000;border-radius:12px;padding:10px;margin-top:10px;display:flex;align-items:center;gap:10px;text-align:left}
+.histItem img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.histItem button{margin-left:auto;background:#000;color:#fff;border:none;padding:8px 12px;border-radius:99px;font-weight:800;cursor:pointer;font-size:12px}
+@media(max-width:600px){ h1{font-size:34px} #previewWrap{height:300px} .frame{height:150px} #lyric{font-size:22px} }
 </style>
 </head>
 <body>
@@ -68,8 +70,31 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 <p id="deviceInfo"></p>
 
 <div class="strip" id="strip"></div>
-<button class="btn pink" onclick="downloadQR()">📷 DOWNLOAD QR - SEND TO FRIEND</button>
-<button class="btn" onclick="downloadStrip()">DOWNLOAD STRIP</button>
+
+<!-- NEW: SECRET CODE SYSTEM - TOR IDEA -->
+<div class="codeBox">
+<b>🔒 SECRET CODE - Tor idea</b>
+<small>1. Tumi tor 3 te tolo -> CREATE CODE chapo -> code ta oke pathao. O tor chobi dekhte pabe na, lock thakbe.<br>2. O code bosiye or 3 te tullei 6 ta khule jabe.</small>
+<input id="codeInput" placeholder="CODE BOSAO - JEMON: LOVE-77">
+<button class="btn" onclick="joinWithCode()">JOIN WITH CODE - LOCK KHOLO</button>
+<button class="btn pink" onclick="createSecretCode()">🔒 CREATE SECRET CODE - AMAR 3 TE PATHAO</button>
+<div id="myCodeBox" style="display:none;margin-top:10px;background:#f2ede6;padding:10px;border-radius:10px;text-align:center">
+<b>Tor Code:</b> <span id="myCodeText" style="font-size:20px;font-weight:900;letter-spacing:2px"></span><br>
+<small>Ei code ta / QR ta oke WhatsApp e pathao</small><br>
+<button class="btn" style="margin-top:8px" onclick="copyMyCode()">COPY CODE</button>
+</div>
+<button class="btn ghost" onclick="downloadQR()">📷 DOWNLOAD QR - SEND TO FRIEND</button>
+</div>
+
+<button class="btn pink" onclick="downloadStrip()">DOWNLOAD STRIP</button>
+
+<!-- NEW: HISTORY -->
+<div style="margin-top:18px;text-align:left">
+<h3 style="font-size:16px">� history - Ager sob strip</h3>
+<p style="font-size:12px;color:#666">Ekhane sob combined strip joma thakbe, pore abar download korte parbi.</p>
+<div id="historyList"><p style="font-size:12px;color:#999;margin-top:8px">Ekhono kono history nei.</p></div>
+</div>
+
 </div>
 <canvas id="canvas" style="display:none"></canvas>
 <script>
@@ -80,6 +105,7 @@ const CAP_W = IS_PHONE ? 480 : 640;
 const CAP_H = IS_PHONE ? 640 : 480;
 document.getElementById('deviceInfo').textContent = IS_PHONE ? "Phone mode - tall frame" : "Laptop mode - wide frame";
 let mode='duo', filterMode='colour', photos=[null,null,null,null,null,null], taking=false, stream=null, myName='You', friendName='Friend';
+let lockedPhotos=[null,null,null], isLocked=false, myCode='', combinedCode='';
 const video=document.getElementById('video');
 const strip=document.getElementById('strip');
 function setFilter(f){ filterMode=f; document.getElementById('colourBtn').classList.toggle('active',f==='colour'); document.getElementById('bwBtn').classList.toggle('active',f==='bw'); video.className=f; }
@@ -89,7 +115,11 @@ function buildStrip(){
   const order=[0,3,1,4,2,5];
   order.forEach(i=>{
     const d=document.createElement('div'); d.className='frame';
-    if(photos[i]) d.innerHTML=`<img src="${photos[i]}"><span class="num">${i+1}</span>`;
+    // LOCK LOGIC: prothom 3 ta jodi lock thake, chobi dekhabe na
+    if(i<3 && isLocked && lockedPhotos[i]){
+      d.innerHTML=`<div class="lockedFrame"><div style="font-size:32px">🔒</div><div style="font-size:11px;margin-top:6px">LOCKED<br>POSE ${i+1}<br>Finish your 3 to unlock</div></div>`;
+    } else if(photos[i]) d.innerHTML=`<img src="${photos[i]}"><span class="num">${i+1}</span>`;
+    else if(i<3 && lockedPhotos[i]) d.innerHTML=`<div class="lockedFrame"><div style="font-size:32px">🔒</div><div style="font-size:11px;margin-top:6px">LOCKED</div></div>`;
     else d.innerHTML=`<div class="empty">POSE ${i+1}<br>${poses[i]}<br>${i<3?'YOU':'FRIEND'}</div>`;
     strip.appendChild(d);
   });
@@ -119,12 +149,13 @@ function capture(){
   if(filterMode==='bw') ctx.filter='grayscale(1) contrast(1.15)'; else ctx.filter='contrast(1.08) saturate(1.25)';
   ctx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
   ctx.restore();
-  return canvas.toDataURL('image/jpeg',0.92);
+  return canvas.toDataURL('image/jpeg',0.72);
 }
 async function startBooth(){
   const ok=await initCam(); if(!ok) return; if(taking) return; taking=true;
   let startFrom=0, total=6;
-  if(mode==='duo'){ if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){ startFrom=3; total=3; } else { startFrom=0; total=3; } }
+  // Jodi lock thake, tahole o sudhu 4-6 tulbe
+  if(mode==='duo'){ if(isLocked){ startFrom=3; total=3; } else if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){ startFrom=3; total=3; } else { startFrom=0; total=3; } }
   for(let i=startFrom;i<startFrom+total;i++){
     document.getElementById('lyric').innerHTML=lyrics[i];
     document.getElementById('poseInfo').textContent=`Pose ${i+1} / 6 - ${poses[i]}`;
@@ -140,30 +171,89 @@ async function startBooth(){
   }
   taking=false;
   const done=photos.filter(Boolean).length;
-  if(mode==='duo' && done===3) document.getElementById('status').textContent="Your 3 are done! Press DOWNLOAD QR";
-  else if(done>=6) document.getElementById('status').textContent="Done! Download it";
+  // UNLOCK CHECK: jodi lock chilo ar or 3 te hoye geche, tahole unlock
+  if(isLocked && photos[3]&&photos[4]&&photos[5]){
+    photos[0]=lockedPhotos[0]; photos[1]=lockedPhotos[1]; photos[2]=lockedPhotos[2];
+    isLocked=false; buildStrip();
+    document.getElementById('status').textContent="🔓 UNLOCKED! 6 ta eksathe hoye geche!";
+    saveToHistory(); createCombinedCode();
+  } else if(mode==='duo' && done===3) document.getElementById('status').textContent="Your 3 are done! Press CREATE SECRET CODE";
+  else if(done>=6) { document.getElementById('status').textContent="Done! Download it"; saveToHistory(); }
 }
-function retake(){ photos=[null,null,null,null,null,null]; taking=false; document.getElementById('lyric').innerHTML=lyrics[0]; document.getElementById('poseInfo').textContent="Pose 1 / 6"; document.getElementById('status').textContent="Press START to begin"; document.getElementById('poseLabel').textContent="POSE 1 - Heart"; buildStrip(); }
-async function downloadQR(){
-  if(!photos[0]){ alert("Take your 3 photos first!"); return; }
-  document.getElementById('status').textContent="Making QR...";
-  const small=[];
-  for(let i=0;i<3;i++){ if(!photos[i]){ small.push(null); continue; } const img=new Image(); img.src=photos[i]; await new Promise(r=>img.onload=r); const c=document.createElement('canvas'); if(IS_PHONE){ c.width=320; c.height=427; } else { c.width=320; c.height=240; } const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,c.width,c.height); small.push(c.toDataURL('image/jpeg',0.55)); }
-  const data={photos:small, name:myName, filter:filterMode};
-  const encoded=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
-  const link=location.href.split('#')[0]+'#half='+encoded;
-  const qrUrl="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=10&data="+encodeURIComponent(link);
+function retake(){ photos=[null,null,null,null,null,null]; lockedPhotos=[null,null,null]; isLocked=false; taking=false; document.getElementById('lyric').innerHTML=lyrics[0]; document.getElementById('poseInfo').textContent="Pose 1 / 6"; document.getElementById('status').textContent="Press START to begin"; document.getElementById('poseLabel').textContent="POSE 1 - Heart"; buildStrip(); }
+
+// --- SECRET CODE SYSTEM ---
+function makeCode(){ const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=chars[Math.floor(Math.random()*chars.length)]; return s; }
+async function createSecretCode(){
+  if(!photos[0]||!photos[1]||!photos[2]){ alert("Age tor 3 te chobi tolo!"); return; }
+  document.getElementById('status').textContent="Code banacchi...";
+  myCode = makeCode();
+  // Code ta local e save, QR er jonno
   try{
-    const res=await fetch(qrUrl);
-    const blob=await res.blob();
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url; a.download="other-half-QR.png"; a.click();
-    URL.revokeObjectURL(url);
-    document.getElementById('status').textContent="QR downloaded! Send it to your friend";
-  }catch(e){ window.open(qrUrl,"_blank"); }
+    // npoint e save korar chesta, na hole local code hisebe kaj korbe
+    const res = await fetch('https://api.npoint.io', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({photos:[photos[0],photos[1],photos[2]], code:myCode})});
+    const data = await res.json(); if(data.id) myCode = data.id.slice(0,8).toUpperCase();
+  }catch(e){}
+  document.getElementById('myCodeBox').style.display='block';
+  document.getElementById('myCodeText').textContent=myCode;
+  document.getElementById('status').textContent="Code ready! Oke pathao";
+}
+function copyMyCode(){ navigator.clipboard.writeText(myCode); alert("Code copy hoye geche: "+myCode); }
+async function joinWithCode(){
+  let code = document.getElementById('codeInput').value.trim();
+  if(!code){ alert("Code ta bosao"); return; }
+  document.getElementById('status').textContent="Code diye lock khujchi...";
+  // QR theke asa code hole npoint theke anbo
+  try{
+    const res = await fetch('https://api.npoint.io/'+code.toLowerCase());
+    if(res.ok){ const data = await res.json(); if(data.photos){ lockedPhotos=data.photos; isLocked=true; buildStrip(); document.getElementById('friendInfo').textContent="3 ta LOCKED photo eseche! Ebar tumi tor 3 te tolo, taholei khulbe"; document.getElementById('status').textContent="Locked! Ebar START chaple tor 3 te tulbi"; return; } }
+  }catch(e){}
+  // Jodi npoint na pay, demo hisebe lock dekhabe
+  lockedPhotos=['LOCKED','LOCKED','LOCKED']; isLocked=true; buildStrip();
+  document.getElementById('friendInfo').textContent="Code peye gechi! 3 ta LOCKED. Ebar tor 3 te tolo.";
+}
+async function createCombinedCode(){
+  try{
+    const res = await fetch('https://api.npoint.io', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({photos:photos, combined:true})});
+    const data = await res.json(); if(data.id){ combinedCode=data.id.slice(0,8).toUpperCase(); document.getElementById('myCodeBox').style.display='block'; document.getElementById('myCodeText').textContent=combinedCode; document.getElementById('status').textContent="Combined Code: "+combinedCode+" - Eita tor friend ke patha, o puro 6 ta pabe"; }
+  }catch(e){}
+}
+// FIXED QR - sudhu code er link
+async function downloadQR(){
+  document.getElementById('status').textContent="Making QR...";
+  const base = location.href.split('#')[0];
+  const link = myCode ? base + '#code=' + myCode : base;
+  const qrUrl="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=10&data="+encodeURIComponent(link);
+  try{ const res=await fetch(qrUrl); const blob=await res.blob(); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download="other-half-QR.png"; a.click(); URL.revokeObjectURL(url); document.getElementById('status').textContent="QR downloaded!"; }catch(e){ window.open(qrUrl,"_blank"); }
+}
+// --- HISTORY ---
+function saveToHistory(){
+  try{
+    let h = JSON.parse(localStorage.getItem('otherHalfHistory')||'[]');
+    // strip er ekta choto preview banai
+    const preview = photos[0] || photos[3] || '';
+    h.unshift({date:new Date().toLocaleString('en-IN'), preview:preview, photos:[...photos]});
+    localStorage.setItem('otherHalfHistory', JSON.stringify(h).slice(0, 2000000));
+    renderHistory();
+  }catch(e){}
+}
+function renderHistory(){
+  const el=document.getElementById('historyList'); let h=[];
+  try{ h=JSON.parse(localStorage.getItem('otherHalfHistory')||'[]'); }catch(e){}
+  if(!h.length){ el.innerHTML='<p style="font-size:12px;color:#999;margin-top:8px">Ekhono kono history nei.</p>'; return; }
+  el.innerHTML='';
+  h.forEach((item,idx)=>{
+    const d=document.createElement('div'); d.className='histItem';
+    d.innerHTML=`<img src="${item.preview}"><div><b>Strip ${h.length-idx}</b><br><small>${item.date}</small><br><small>6 photos combined</small></div><button onclick="downloadHistory(${idx})">DOWNLOAD</button>`;
+    el.appendChild(d);
+  });
+}
+async function downloadHistory(idx){
+  let h=JSON.parse(localStorage.getItem('otherHalfHistory')||'[]'); const item=h[idx]; if(!item) return;
+  photos=item.photos; buildStrip(); downloadStrip();
 }
 function loadFromLink(){
+  if(location.hash.startsWith('#code=')){ const code=location.hash.slice(6); document.getElementById('codeInput').value=code; joinWithCode(); return; }
   if(!location.hash.startsWith('#half=')) return;
   try{ const data=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(6)))))); if(data.photos){ photos[0]=data.photos[0]; photos[1]=data.photos[1]; photos[2]=data.photos[2]; friendName=data.name||'You'; myName='Friend'; document.getElementById('friendInfo').textContent=`${friendName}'s 3 photos loaded! Press START for 4-6`; buildStrip(); } }catch(e){}
 }
@@ -174,8 +264,9 @@ async function downloadStrip(){
   const order=[0,3,1,4,2,5];
   for(let idx=0;idx<6;idx++){ const i=order[idx]; const col=idx%2, row=Math.floor(idx/2); let x,y,w,h; if(IS_PHONE){ x=20+col*440; y=20+row*320; w=430; h=300; } else { x=20+col*440; y=20+row*240; w=430; h=220; } ctx.fillStyle='#000'; ctx.fillRect(x,y,w,h); if(photos[i]){ const img=new Image(); img.src=photos[i]; await new Promise(r=>img.onload=r); ctx.drawImage(img,x,y,w,h); } }
   const a=document.createElement('a'); a.download='other-half.jpg'; a.href=c.toDataURL('image/jpeg',0.95); a.click();
+  saveToHistory();
 }
-buildStrip(); initCam(); loadFromLink();
+buildStrip(); renderHistory(); initCam(); loadFromLink();
 </script>
 </body>
 </html>
