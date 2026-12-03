@@ -96,10 +96,85 @@ const video=document.getElementById('video'); const strip=document.getElementByI
 function setFilter(f){filterMode=f;document.getElementById('colourBtn').classList.toggle('active',f==='colour');document.getElementById('bwBtn').classList.toggle('active',f==='bw');video.className=f;}
 function setMode(m){mode=m;document.getElementById('soloBtn').classList.toggle('active',m==='solo');document.getElementById('duoBtn').classList.toggle('active',m==='duo');retake();}
 function buildStrip(){strip.innerHTML='';const order=[0,3,1,4,2,5];order.forEach(i=>{const d=document.createElement('div');d.className='frame';if(i<3&&isLocked&&lockedPhotos[i]){d.innerHTML=`<div class="lockedFrame"><div style="font-size:32px">🔒</div><div style="font-size:11px;margin-top:6px">LOCKED<br>POSE ${i+1}</div></div>`;}else if(photos[i])d.innerHTML=`<img src="${photos[i]}"><span class="num">${i+1}</span>`;else d.innerHTML=`<div class="empty">POSE ${i+1}<br>${poses[i]}<br>${i<3?'YOU':'FRIEND'}</div>`;strip.appendChild(d);});}
-async function enableCamera(){document.getElementById('status').textContent="Camera chalu hocche, Allow dao...";try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Chrome e kholo.");return false;}if(stream){stream.getTracks().forEach(t=>t.stop());}if(IS_PHONE)stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:1280}},audio:false});else stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play();document.getElementById('camMsg').style.display='none';camReady=true;document.getElementById('status').textContent="Camera ready! START chapo";return true;}catch(e){alert("Camera Allow koro!");return false;}}
-function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
-function capture(){const canvas=document.getElementById('canvas');canvas.width=CAP_W;canvas.height=CAP_H;const ctx=canvas.getContext('2d');const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!camReady){alert("Age ENABLE CAMERA chapo!");return null;}const scale=Math.max(CAP_W/vw,CAP_H/vh);const sw=CAP_W/scale,sh=CAP_H/scale,sx=(vw-sw)/2,sy=(vh-sh)/2;ctx.save();ctx.translate(CAP_W,0);ctx.scale(-1,1);if(filterMode==='bw')ctx.filter='grayscale(1) contrast(1.15)';else ctx.filter='contrast(1.08) saturate(1.25)';ctx.drawImage(video,sx,sy,sw,sh,0,0,CAP_W,CAP_H);ctx.restore();return canvas.toDataURL('image/jpeg',0.85);}
-async function startBooth(){if(!camReady){const ok=await enableCamera();if(!ok)return;}if(taking)return;taking=true;let startFrom=0,total=6;if(mode==='duo'){if(isLocked){startFrom=3;total=3;}else if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){startFrom=3;total=3;}else{startFrom=0;total=3;}}for(let i=startFrom;i<startFrom+total;i++){document.getElementById('lyric').innerHTML=lyrics[i];document.getElementById('poseInfo').textContent=`Pose ${i+1} / 6 - ${poses[i]}`;document.getElementById('poseLabel').textContent=`POSE ${i+1} - ${poses[i]}`;document.getElementById('status').textContent=`Pose ${i+1} - ${poses[i]} - Get ready!`;await sleep(1000);const ce=document.getElementById('count');for(let c=3;c>=1;c--){ce.style.display='flex';ce.textContent=c;await sleep(700);}ce.style.display='none';const pic=capture();if(pic){photos[i]=pic;buildStrip();}await sleep(400);}taking=false;if(isLocked&&photos[3]&&photos[4]&&photos[5]){photos[0]=lockedPhotos[0];photos[1]=lockedPhotos[1];photos[2]=lockedPhotos[2];isLocked=false;buildStrip();document.getElementById('status').textContent="🔓 UNLOCKED! 6 ta hoye geche!";updateCombinedSameCode();}else if(mode==='duo'&&photos[0]&&photos[1]&&photos[2]&&!photos[3]){document.getElementById('status').textContent="Tor 3 done! CREATE CODE chapo";}}
+async function enableCamera(){
+  document.getElementById('status').textContent="Camera chalu hocche...";
+  // Age purono permission clear koro
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      alert("Chrome e kholo - WhatsApp er bhitore hobe na");
+      return false;
+    }
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+    // Ebar permission chao - Chrome nijei Allow / Block dekhabe
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    video.srcObject = stream;
+    await video.play();
+    document.getElementById('camMsg').style.display='none';
+    camReady = true;
+    document.getElementById('status').textContent="✅ Camera ready! Ebar START BOOTH chapo";
+    return true;
+  }catch(e){
+    camReady = false;
+    document.getElementById('status').textContent="❌ Camera Block ache!";
+    alert("Camera Block ache!\n\n1. Oporer address bar er 🔒 Lock icon e chapo\n2. Camera -> Allow koro\n3. Page ta Reload koro\n4. Tarpor ENABLE chapo");
+    return false;
+  }
+}
+
+function capture(){
+  const canvas=document.getElementById('canvas');
+  canvas.width=CAP_W; canvas.height=CAP_H;
+  const ctx=canvas.getContext('2d');
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw || !camReady) return null; // Alert spam korbo na, chup chap return
+  const scale=Math.max(CAP_W/vw,CAP_H/vh);
+  const sw=CAP_W/scale, sh=CAP_H/scale, sx=(vw-sw)/2, sy=(vh-sh)/2;
+  ctx.save(); ctx.translate(CAP_W,0); ctx.scale(-1,1);
+  if(filterMode==='bw') ctx.filter='grayscale(1) contrast(1.15)';
+  else ctx.filter='contrast(1.08) saturate(1.25)';
+  ctx.drawImage(video,sx,sy,sw,sh,0,0,CAP_W,CAP_H);
+  ctx.restore();
+  return canvas.toDataURL('image/jpeg',0.85);
+}
+
+async function startBooth(){
+  // Ebar START chaple ar nije theke camera khulbe na, age ENABLE kortei hobe
+  if(!camReady){
+    document.getElementById('status').textContent="Age ENABLE CAMERA chapo!";
+    alert("Age ENABLE CAMERA chapo, tarpor START chapo!");
+    return;
+  }
+  if(taking) return;
+  taking=true;
+  let startFrom=0,total=6;
+  if(mode==='duo'){
+    if(isLocked){startFrom=3;total=3;}
+    else if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){startFrom=3;total=3;}
+    else{startFrom=0;total=3;}
+  }
+  for(let i=startFrom;i<startFrom+total;i++){
+    document.getElementById('lyric').innerHTML=lyrics[i];
+    document.getElementById('poseInfo').textContent=`Pose ${i+1} / 6 - ${poses[i]}`;
+    document.getElementById('poseLabel').textContent=`POSE ${i+1} - ${poses[i]}`;
+    document.getElementById('status').textContent=`Pose ${i+1} - ${poses[i]} - Get ready!`;
+    await sleep(1000);
+    const ce=document.getElementById('count');
+    for(let c=3;c>=1;c--){ce.style.display='flex';ce.textContent=c;await sleep(700);}
+    ce.style.display='none';
+    const pic=capture();
+    if(pic){photos[i]=pic;buildStrip();}
+    await sleep(400);
+  }
+  taking=false;
+  if(isLocked&&photos[3]&&photos[4]&&photos[5]){
+    photos[0]=lockedPhotos[0];photos[1]=lockedPhotos[1];photos[2]=lockedPhotos[2];
+    isLocked=false;buildStrip();
+    document.getElementById('status').textContent="🔓 UNLOCKED! 6 ta hoye geche!";
+    updateCombinedSameCode();
+  }else if(mode==='duo'&&photos[0]&&photos[1]&&photos[2]&&!photos[3]){
+    document.getElementById('status').textContent="Tor 3 done! CREATE CODE chapo";
+  }
+}
 function retake(){photos=[null,null,null,null,null,null];lockedPhotos=[null,null,null];isLocked=false;taking=false;if(pollTimer)clearInterval(pollTimer);document.getElementById('lyric').innerHTML=lyrics[0];document.getElementById('status').textContent="START chapo";buildStrip();}
 function showCodeBox(){document.getElementById('myCodeBox').style.display='block';document.getElementById('myCodeText').textContent=myCode;const link=location.origin+location.pathname+'?code='+myCode;document.getElementById('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(link);}
 // --- FINAL STORAGE : sudhu jsonblob, code same thakbe ---
