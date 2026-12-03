@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>other half - FIXED</title>
+<title>other half - FIXED CAMERA</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#f2ede6;min-height:100vh;padding-bottom:40px}
@@ -18,15 +18,17 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 .filter button{flex:1;border:1.5px solid #000;background:#fff;padding:9px;border-radius:999px;font-weight:800;cursor:pointer}
 .filter button.active{background:#ff5a5a;color:#fff;border-color:#ff5a5a}
 #previewWrap{width:100%;height:360px;background:#000;position:relative;border-radius:12px;overflow:hidden;border:3px solid #000;margin-top:6px}
-#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;background:#000}
 #video.bw{filter:grayscale(1) contrast(1.15)}
 #video.colour{filter:contrast(1.08) saturate(1.25)}
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:90px;font-weight:900;color:#fff;text-shadow:0 0 20px #000;z-index:5}
 #poseLabel{position:absolute;top:10px;left:10px;background:#ff5a5a;color:#fff;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;z-index:5}
+#camMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px;text-align:center;z-index:4;background:#000}
 #lyric{font-size:26px;line-height:1.1;font-weight:900;margin:14px 0 4px;min-height:86px}
 .btn{background:#000;color:#fff;border:none;padding:14px;border-radius:999px;font-weight:800;cursor:pointer;width:100%;margin-top:8px;font-size:14px}
 .btn.ghost{background:#fff;color:#000;border:1.5px solid #000}
 .btn.pink{background:#ff5a5a}
+.btn.green{background:#22c55e}
 #status{text-align:center;font-weight:700;margin-top:10px;min-height:20px;font-size:13px}
 #deviceInfo{font-size:11px;color:#888;margin-top:6px}
 .strip{width:100%;background:#fff;padding:12px;box-shadow:0 20px 40px rgba(0,0,0,.15);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -42,7 +44,8 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 .histItem{background:#fff;border:1.5px solid #000;border-radius:12px;padding:10px;margin-top:10px;display:flex;align-items:center;gap:10px;text-align:left}
 .histItem img{width:70px;height:70px;object-fit:cover;border-radius:8px}
 .histItem button{margin-left:auto;background:#000;color:#fff;border:none;padding:8px 12px;border-radius:99px;font-weight:800;cursor:pointer;font-size:12px}
-@media(max-width:600px){ h1{font-size:34px} #previewWrap{height:300px} .frame{height:150px} #lyric{font-size:22px} }
+#chromeWarn{display:none;background:#ff5a5a;color:#fff;padding:10px;border-radius:10px;font-size:12px;font-weight:700;margin-top:10px;line-height:1.4}
+@media(max-width:600px){ h1{font-size:34px} #previewWrap{height:320px} .frame{height:150px} #lyric{font-size:22px} }
 </style>
 </head>
 <body>
@@ -50,10 +53,12 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 <div class="wrap">
 <h1>6 POSES<br>1 SONG<br>2 CITIES</h1>
 <p class="sub">Left side is your 3, right side is friend's 3.</p>
+<div id="chromeWarn">⚠️ Tumi WhatsApp / Instagram er bhitore acho. Camera cholbe na. Oporer 3 dot -> Open in Chrome koro.</div>
 <div class="mode"><button id="soloBtn" onclick="setMode('solo')">SOLO - 6</button><button id="duoBtn" class="active" onclick="setMode('duo')">DUO - 3 + 3</button></div>
 <div class="filter"><button id="colourBtn" class="active" onclick="setFilter('colour')">COLOUR</button><button id="bwBtn" onclick="setFilter('bw')">B&W</button></div>
 <div id="previewWrap">
 <video id="video" class="colour" autoplay playsinline muted></video>
+<div id="camMsg"><div style="font-size:40px">📷</div><div style="font-weight:800;margin-top:8px">Camera off ache</div><div style="font-size:12px;margin-top:6px">Niche ENABLE CAMERA chapo,<br>tarpor Allow dao</div></div>
 <div id="poseLabel">POSE 1 - Heart</div>
 <div id="count">3</div>
 </div>
@@ -61,9 +66,10 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 <p style="font-size:12px;color:#666">Wham! - Last Christmas | <span id="poseInfo">Pose 1 / 6</span></p>
 <p class="poses">1. Heart &nbsp; 2. Cheek &nbsp; 3. Peace<br>4. Pout &nbsp; 5. Hug &nbsp; 6. Kiss</p>
 <p id="friendInfo" style="color:#ff5a5a;font-weight:bold;font-size:13px"></p>
+<button class="btn green" onclick="enableCamera()">📷 ENABLE CAMERA - AGE EITA CHAPO</button>
 <button class="btn" onclick="startBooth()">START BOOTH</button>
 <button class="btn ghost" onclick="retake()">RETAKE</button>
-<div id="status">Allow camera, then press START</div>
+<div id="status">Age ENABLE CAMERA chapo, tarpor START</div>
 <p id="deviceInfo"></p>
 <div class="strip" id="strip"></div>
 <div class="codeBox">
@@ -81,7 +87,6 @@ h1{font-size:42px;line-height:.95;font-weight:900;margin:6px 0 8px}
 <button class="btn pink" onclick="downloadStrip()">DOWNLOAD STRIP</button>
 <div style="margin-top:18px;text-align:left">
 <h3 style="font-size:16px">[STRIPPED 3 bytes] History - Ager sob strip</h3>
-<p style="font-size:12px;color:#666">Ekhane sob combined strip joma thakbe.</p>
 <div id="historyList"><p style="font-size:12px;color:#999;margin-top:8px">Ekhono kono history nei.</p></div>
 </div>
 </div>
@@ -93,7 +98,8 @@ const IS_PHONE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window
 const CAP_W = IS_PHONE ? 480 : 640;
 const CAP_H = IS_PHONE ? 640 : 480;
 document.getElementById('deviceInfo').textContent = IS_PHONE ? "Phone mode - tall frame" : "Laptop mode - wide frame";
-let mode='duo', filterMode='colour', photos=[null,null,null,null,null,null], taking=false, stream=null;
+if(/WhatsApp|Instagram|FBAN|FBAV/i.test(navigator.userAgent)){ document.getElementById('chromeWarn').style.display='block'; }
+let mode='duo', filterMode='colour', photos=[null,null,null,null,null,null], taking=false, stream=null, camReady=false;
 let lockedPhotos=[null,null,null], isLocked=false, myCode='', combinedCode='';
 const video=document.getElementById('video');
 const strip=document.getElementById('strip');
@@ -111,7 +117,153 @@ function buildStrip(){
     strip.appendChild(d);
   });
 }
-async function initCam(){
-  if(stream) return true;
+async function enableCamera(){
+  document.getElementById('status').textContent="Camera chalu hocche, Allow dao...";
   try{
-    if(IS_PHONE) stream=await navigator.mediaDevices.getUserMedia({
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert("Ei browser e camera cholbe na. Chrome e kholo."); return false; }
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+    if(IS_PHONE) stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:1280}},audio:false});
+    else stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=stream;
+    await video.play();
+    document.getElementById('camMsg').style.display='none';
+    camReady=true;
+    document.getElementById('status').textContent="Camera ready! Ebar START BOOTH chapo";
+    return true;
+  }catch(e){
+    camReady=false;
+    document.getElementById('status').textContent="Camera Allow koro ni! Chrome er lock icon -> Camera -> Allow koro, tarpor abar ENABLE chapo";
+    alert("Camera Allow koro ni!\n\nChrome e: oporer lock icon -> Site settings -> Camera -> Allow -> page reload kore abar ENABLE CAMERA chapo");
+    return false;
+  }
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function capture(){
+  const W=CAP_W, H=CAP_H, canvas=document.getElementById('canvas');
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw || !camReady){ alert("Age ENABLE CAMERA chapo!"); return null; }
+  const scale=Math.max(W/vw, H/vh);
+  const sw=W/scale, sh=H/scale, sx=(vw-sw)/2, sy=(vh-sh)/2;
+  ctx.save(); ctx.translate(W,0); ctx.scale(-1,1);
+  if(filterMode==='bw') ctx.filter='grayscale(1) contrast(1.15)'; else ctx.filter='contrast(1.08) saturate(1.25)';
+  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
+  ctx.restore();
+  return canvas.toDataURL('image/jpeg',0.72);
+}
+async function startBooth(){
+  if(!camReady){ const ok=await enableCamera(); if(!ok) return; }
+  if(taking) return; taking=true;
+  let startFrom=0, total=6;
+  if(mode==='duo'){ if(isLocked){ startFrom=3; total=3; } else if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){ startFrom=3; total=3; } else { startFrom=0; total=3; } }
+  for(let i=startFrom;i<startFrom+total;i++){
+    document.getElementById('lyric').innerHTML=lyrics[i];
+    document.getElementById('poseInfo').textContent=`Pose ${i+1} / 6 - ${poses[i]}`;
+    document.getElementById('poseLabel').textContent=`POSE ${i+1} - ${poses[i]}`;
+    document.getElementById('status').textContent=`Pose ${i+1} - ${poses[i]} - Get ready!`;
+    await sleep(1000);
+    const countEl=document.getElementById('count');
+    for(let c=3;c>=1;c--){ countEl.style.display='flex'; countEl.textContent=c; await sleep(700); }
+    countEl.style.display='none';
+    const pic=capture();
+    if(pic){ photos[i]=pic; buildStrip(); }
+    await sleep(400);
+  }
+  taking=false;
+  const done=photos.filter(Boolean).length;
+  if(isLocked && photos[3]&&photos[4]&&photos[5]){
+    photos[0]=lockedPhotos[0]; photos[1]=lockedPhotos[1]; photos[2]=lockedPhotos[2];
+    isLocked=false; buildStrip();
+    document.getElementById('status').textContent="🔓 UNLOCKED! 6 ta eksathe hoye geche!";
+    saveToHistory(); createCombinedCode();
+  } else if(mode==='duo' && done===3) document.getElementById('status').textContent="Your 3 are done! Press CREATE SECRET CODE";
+  else if(done>=6) { document.getElementById('status').textContent="Done! Download it"; saveToHistory(); }
+}
+function retake(){ photos=[null,null,null,null,null,null]; lockedPhotos=[null,null,null]; isLocked=false; taking=false; document.getElementById('lyric').innerHTML=lyrics[0]; document.getElementById('poseInfo').textContent="Pose 1 / 6"; document.getElementById('status').textContent="Press START to begin"; document.getElementById('poseLabel').textContent="POSE 1 - Heart"; buildStrip(); }
+async function createSecretCode(){
+  if(!photos[0]||!photos[1]||!photos[2]){ alert("Age tor 3 te chobi tolo!"); return; }
+  document.getElementById('status').textContent="Code banacchi, ektu wait kor...";
+  try{
+    const res = await fetch('https://jsonblob.com/api/jsonBlob', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({photos:[photos[0],photos[1],photos[2]], type:'first3'})});
+    if(!res.ok) throw new Error('fail');
+    const loc = res.headers.get('Location') || res.headers.get('location');
+    if(!loc) throw new Error('no loc');
+    myCode = loc.split('/').pop().toUpperCase();
+  }catch(e){ alert("Net slow, abar CREATE CODE chapo"); document.getElementById('status').textContent="Abar chesta kor"; return; }
+  document.getElementById('myCodeBox').style.display='block';
+  document.getElementById('myCodeText').textContent=myCode;
+  document.getElementById('status').textContent="Code ready! Oke pathao";
+}
+function copyMyCode(){ navigator.clipboard.writeText(myCode); alert("Code copy hoye geche: "+myCode); }
+async function joinWithCode(){
+  let code = document.getElementById('codeInput').value.trim().toLowerCase();
+  if(!code){ alert("Code ta bosao"); return; }
+  document.getElementById('status').textContent="Chobi khujchi, wait kor...";
+  try{
+    const res = await fetch('https://jsonblob.com/api/jsonBlob/'+code);
+    if(!res.ok){ alert("Ei code ta vul! Soumi ke bol abar notun code pathate"); document.getElementById('status').textContent="Code ta vul chilo"; return; }
+    const data = await res.json();
+    if(data.type==='combined' && data.photos && data.photos[0]){
+      photos=data.photos; isLocked=false; buildStrip();
+      document.getElementById('friendInfo').textContent="Puro 6 ta chole eseche!";
+      document.getElementById('status').textContent="🔓 Puro 6 ta peye gecho! Download koro";
+      saveToHistory(); return;
+    }
+    if(data.photos && data.photos[0] && data.photos[0].startsWith('data:image')){
+      lockedPhotos=data.photos; isLocked=true; buildStrip();
+      document.getElementById('friendInfo').textContent="3 ta LOCKED photo eseche! Ebar tumi tor 3 te tolo, taholei khulbe";
+      document.getElementById('status').textContent="Locked! Ebar START chaple tor 3 te tulbi";
+      return;
+    }
+    alert("Ei code ta te chobi nei! Abar notun code nao");
+  }catch(e){ alert("Net check kore abar chesta kor"); }
+}
+async function createCombinedCode(){
+  try{
+    const res = await fetch('https://jsonblob.com/api/jsonBlob', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({photos:photos, type:'combined'})});
+    const loc = res.headers.get('Location') || res.headers.get('location');
+    combinedCode=loc.split('/').pop().toUpperCase();
+    myCode=combinedCode;
+    document.getElementById('myCodeBox').style.display='block';
+    document.getElementById('myCodeText').textContent=combinedCode;
+    document.getElementById('status').textContent="Combined Code: "+combinedCode+" - Eita Soumi ke patha, o puro 6 ta pabe";
+  }catch(e){}
+}
+function saveToHistory(){
+  try{
+    let h = JSON.parse(localStorage.getItem('otherHalfHistory')||'[]');
+    const preview = photos[0] || photos[3] || '';
+    h.unshift({date:new Date().toLocaleString('en-IN'), preview:preview, photos:[...photos]});
+    localStorage.setItem('otherHalfHistory', JSON.stringify(h).slice(0, 2000000));
+    renderHistory();
+  }catch(e){}
+}
+function renderHistory(){
+  const el=document.getElementById('historyList'); let h=[];
+  try{ h=JSON.parse(localStorage.getItem('otherHalfHistory')||'[]'); }catch(e){}
+  if(!h.length){ el.innerHTML='<p style="font-size:12px;color:#999;margin-top:8px">Ekhono kono history nei.</p>'; return; }
+  el.innerHTML='';
+  h.forEach((item,idx)=>{
+    const d=document.createElement('div'); d.className='histItem';
+    d.innerHTML=`<img src="${item.preview}"><div><b>Strip ${h.length-idx}</b><br><small>${item.date}</small><br><small>6 photos combined</small></div><button onclick="downloadHistory(${idx})">DOWNLOAD</button>`;
+    el.appendChild(d);
+  });
+}
+async function downloadHistory(idx){
+  let h=JSON.parse(localStorage.getItem('otherHalfHistory')||'[]'); const item=h[idx]; if(!item) return;
+  photos=item.photos; buildStrip(); downloadStrip();
+}
+async function downloadStrip(){
+  if(!photos[0]){ alert("Take photos first!"); return; }
+  const c=document.createElement('canvas'); if(IS_PHONE){ c.width=920; c.height=1020; } else { c.width=920; c.height=760; }
+  const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  const order=[0,3,1,4,2,5];
+  for(let idx=0;idx<6;idx++){ const i=order[idx]; const col=idx%2, row=Math.floor(idx/2); let x,y,w,h; if(IS_PHONE){ x=20+col*440; y=20+row*320; w=430; h=300; } else { x=20+col*440; y=20+row*240; w=430; h=220; } ctx.fillStyle='#000'; ctx.fillRect(x,y,w,h); if(photos[i]){ const img=new Image(); img.src=photos[i]; await new Promise(r=>img.onload=r); ctx.drawImage(img,x,y,w,h); } }
+  const a=document.createElement('a'); a.download='other-half.jpg'; a.href=c.toDataURL('image/jpeg',0.95); a.click();
+  saveToHistory();
+}
+buildStrip(); renderHistory();
+</script>
+</body>
+</html>
