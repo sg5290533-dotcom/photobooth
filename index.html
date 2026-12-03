@@ -148,10 +148,10 @@ async function copyShareLink(){
   if(!photos[0]){ const invite=location.href.split('#')[0]; await navigator.clipboard.writeText(invite); alert("Take 3 photos first! Invite link copied."); return; }
   document.getElementById('status').textContent="Making short link...";
   const data={photos:photos.slice(0,3), name:myName, filter:filterMode};
-  try{
-    const r=await fetch('https://jsonblob.com/api/jsonBlob',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-    const loc=r.headers.get('Location')||r.headers.get('location');
-    const id=loc.split('/').pop();
+try{
+    const r=await fetch('https://api.jsonstorage.net/v1/json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json();
+    const id=(j.uri||'').split('/').pop();
     const link=location.href.split('#')[0]+'#id='+id;
     await navigator.clipboard.writeText(link);
     document.getElementById('status').textContent="Short link copied! Send to friend";
@@ -161,7 +161,7 @@ async function copyShareLink(){
 function loadFromLink(){
   if(location.hash.startsWith('#id=')){
     const id=location.hash.replace('#id=','');
-    fetch('https://jsonblob.com/api/jsonBlob/'+id).then(r=>r.json()).then(data=>{
+    fetch('https://api.jsonstorage.net/v1/json/'+id).then(r=>r.json()).then(data=>{
       photos[0]=data.photos[0]; photos[1]=data.photos[1]; photos[2]=data.photos[2];
       friendName=data.name||'Friend'; filterMode=data.filter||'colour'; setFilter(filterMode); buildStrip();
       document.getElementById('status').textContent=friendName+" photos are here! Now take 4-5-6";
