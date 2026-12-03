@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>other half - 6 Poses Colourful</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#f2ede6;min-height:100vh}
+.top{font-size:10px;letter-spacing:2px;padding:12px 16px;display:flex;justify-content:space-between}
+.main{display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:10px 20px 40px;flex-wrap:wrap}
+.left{width:250px;padding-top:10px}
+.left h1{font-size:46px;line-height:.9;font-weight:900;margin:8px 0 10px}
+.left p{font-size:13px;line-height:1.5;color:#333}
+.mode{display:flex;background:#fff;border:1.5px solid #000;border-radius:999px;overflow:hidden;margin:14px 0}
+.mode button{flex:1;border:none;background:transparent;padding:10px 6px;font-size:12px;font-weight:800;cursor:pointer}
+.mode button.active{background:#000;color:#fff}
+.filter{display:flex;gap:8px;margin:10px 0}
+.filter button{flex:1;border:1.5px solid #000;background:#fff;padding:8px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
+.filter button.active{background:#ff5a5a;color:#fff;border-color:#ff5a5a}
+.btn{background:#000;color:#fff;border:none;padding:13px 18px;border-radius:999px;font-weight:800;cursor:pointer;font-size:14px;width:100%;margin-top:8px}
+.btn.ghost{background:#fff;color:#000;border:1.5px solid #000}
+.btn.pink{background:#ff5a5a}
+.right{width:250px;padding-top:10px}
+.right h2{font-size:26px;line-height:1.05;font-weight:900;min-height:100px}
+.right p{font-size:11px;color:#888;margin-top:10px}
+/* STRIP - FIXED */
+.booth{display:flex;flex-direction:column;align-items:center}
+.strip{width:480px;background:#fff;padding:14px;box-shadow:0 20px 40px rgba(0,0,0,.15);display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:560px}
+.strip-label{grid-column:1/-1;display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;font-weight:800;height:18px}
+.frame{width:100%;height:165px;background:#222;overflow:hidden;position:relative;border-radius:6px;flex-shrink:0}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame .empty{display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:11px;letter-spacing:1px;text-align:center}
+.frame .num{position:absolute;top:5px;right:7px;color:#fff;font-size:16px;font-weight:900;text-shadow:0 0 5px #000;z-index:2}
+.frame .who{position:absolute;bottom:5px;left:7px;color:#fff;font-size:9px;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:99px;z-index:2}
+.frame.you{outline:3px solid #ff5a5a}
+.frame.friend{outline:3px solid #000}
+#previewBox{width:100%;height:100%;position:relative;background:#000}
+#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+#video.colour{filter:contrast(1.08) saturate(1.25)}
+#video.bw{filter:grayscale(1) contrast(1.15)}
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:70px;font-weight:900;color:#fff;text-shadow:0 0 20px #000;z-index:5}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:99}
+#status{font-size:12px;margin-top:10px;text-align:center;min-height:18px;font-weight:600}
+#linkBox{display:none;background:#fff;border:1.5px dashed #000;padding:10px;border-radius:12px;margin-top:10px;width:480px;max-width:92vw;word-break:break-all;font-size:11px}
+@media(max-width:900px){
+.main{flex-direction:column;align-items:center;gap:0}
+.left,.right{width:100%;max-width:360px;text-align:center}
+.left h1{font-size:34px}
+.strip{width:340px;min-height:540px}
+.frame{height:155px}
+#linkBox{width:340px}
+}
+</style>
+</head>
+<body>
+<div class="top"><span>other half ★</span><span>6 POSES • 1 SONG • 2 CITIES • COLOUR</span></div>
+<div class="main">
+<div class="left">
+<div style="font-size:28px">★</div>
+<h1 id="leftTitle">6 POSES<br>1 SONG<br>2 CITIES</h1>
+<div class="mode">
+<button id="soloBtn" onclick="setMode('solo')">SOLO - 6</button>
+<button id="duoBtn" class="active" onclick="setMode('duo')">DUO - 3 + 3</button>
+</div>
+<div class="filter">
+<button id="colourBtn" class="active" onclick="setFilter('colour')">🌈 COLOUR</button>
+<button id="bwBtn" onclick="setFilter('bw')">⬛ B&W</button>
+</div>
+<button class="btn" onclick="startBooth()">START BOOTH →</button>
+<button class="btn ghost" onclick="retake()">↺ RETAKE</button>
+</div>
+
+<div class="booth">
+<div class="strip" id="strip"></div>
+<div id="status">Press START to begin</div>
+<button class="btn pink" onclick="copyShareLink()" style="width:480px;max-width:92vw">🔗 COPY LINK - FRIEND KE PATHAO</button>
+<button class="btn" onclick="downloadStrip()" style="width:480px;max-width:92vw">⬇ DOWNLOAD STRIP</button>
+<div id="linkBox"></div>
+</div>
+
+<div class="right">
+<h2 id="lyric">LAST CHRISTMAS<br>I GAVE YOU<br>MY HEART</h2>
+<p>— Wham! • Last Christmas<br><span id="poseInfo">Pose 1 / 6</span></p>
+<p style="color:#000;font-weight:bold;margin-top:12px">Poses:<br>1. Heart ❤ &nbsp; 2. Cheek<br>3. Peace ✌️ &nbsp; 4. Pout<br>5. Hug &nbsp; 6. Kiss 😘</p>
+<p id="friendInfo" style="color:#ff5a5a;font-weight:bold"></p>
+</div>
+</div>
+<div id="flash"></div>
+<canvas id="canvas" style="display:none"></canvas>
+<script>
+const lyrics=["LAST CHRISTMAS<br>I GAVE YOU<br>MY HEART","BUT THE VERY<br>NEXT DAY YOU<br>GAVE IT AWAY","THIS YEAR TO<br>SAVE ME FROM<br>TEARS","I'LL GIVE IT TO<br>SOMEONE<br>SPECIAL","ONCE BITTEN<br>AND TWICE SHY","I KEEP MY DISTANCE<br>BUT YOU STILL<br>CATCH MY EYE"];
+const strip=document.getElementById('strip');
+const lyricEl=document.getElementById('lyric');
+const poseInfo=document.getElementById('poseInfo');
+const statusEl=document.getElementById('status');
+const canvas=document.getElementById('canvas');
+let mode='duo', filterMode='colour';
+let photos=[null,null,null,null,null,null];
+let taking=false, stream=null, current=0;
+let myName='You', friendName='Friend';
+function setFilter(f){ filterMode=f; document.getElementById('colourBtn').classList.toggle('active',f==='colour'); document.getElementById('bwBtn').classList.toggle('active',f==='bw'); const v=document.getElementById('video'); if(v) v.className=f; buildStrip(); }
+function setMode(m){ mode=m; document.getElementById('soloBtn').classList.toggle('active',m==='solo'); document.getElementById('duoBtn').classList.toggle('active',m==='duo'); retake(); }
+function buildStrip(){
+  strip.innerHTML=`<div class="strip-label"><span>◀ YOUR HALF - 1 2 3</span><span>FRIEND'S HALF - 4 5 6 ▶</span></div>`;
+  const order=[0,3,1,4,2,5];
+  order.forEach(i=>{
+    const f=document.createElement('div'); f.className='frame'+(i<3?' you':' friend');
+    if(photos[i]){
+      f.innerHTML=`<img src="${photos[i]}" style="filter:${filterMode==='bw'?'grayscale(1) contrast(1.15)':'contrast(1.08) saturate(1.25)'}"><span class="num">${i+1}</span><span class="who">${i<3?myName:friendName}</span>`;
+    } else if(i===current && taking){
+      f.innerHTML=`<div id="previewBox"><video id="video" class="${filterMode}" autoplay playsinline muted></video><div id="count">3</div></div>`;
+    } else {
+      f.innerHTML=`<div class="empty">POSE ${i+1}<br>${i<3?'YOU':'FRIEND'}</div>`;
+    }
+    strip.appendChild(f);
+  });
+  const v=document.getElementById('video'); if(v && stream) v.srcObject=stream;
+}
+async function initCam(){
+  if(stream) return;
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:640,height:480},audio:false}); }catch(e){ alert("Camera Allow kor!"); }
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function startBooth(){
+  await initCam(); if(!stream) return; if(taking) return; taking=true;
+  let startFrom=0, total=6;
+  if(mode==='duo'){
+    if(photos[0]&&photos[1]&&photos[2]&&!photos[3]){ startFrom=3; total=3; }
+    else { startFrom=0; total=3; }
+  }
+  for(let i=startFrom;i<startFrom+total;i++){
+    current=i; buildStrip();
+    lyricEl.innerHTML=lyrics[i]; poseInfo.textContent=`Pose ${i+1} / 6`;
+    statusEl.textContent=`Pose ${i+1} - Pose dao!`;
+    await sleep(1000);
+    const countEl=document.getElementById('count');
+    for(let c=3;c>=1;c--){ if(countEl){countEl.style.display='flex'; countEl.textContent=c;} await sleep(700); }
+    if(countEl) countEl.style.display='none';
+    document.getElementById('flash').style.opacity=1; setTimeout(()=>document.getElementById('flash').style.opacity=0,200);
+    const video=document.getElementById('video');
+    canvas.width=480; canvas.height=360;
+    const ctx=canvas.getContext('2d'); ctx.translate(480,0); ctx.scale(-1,1);
+    if(filterMode==='bw') ctx.filter='grayscale(1) contrast(1.15)'; else ctx.filter='contrast(1.08) saturate(1.25)';
+    ctx.drawImage(video,0,0,480,360);
+    photos[i]=canvas.toDataURL('image/jpeg',0.85);
+    buildStrip(); await sleep(500);
+  }
+  taking=false; current=6; buildStrip(); finish();
+}
+function finish(){
+  const done=photos.filter(Boolean).length;
+  if(mode==='duo' && done===3){ document.getElementById('leftTitle').innerHTML="YOUR HALF<br>IS READY"; lyricEl.innerHTML="YOUR HALF<br>IS READY"; statusEl.textContent="✅ COPY LINK "; return; }
+  if(done<6) return;
+  statusEl.textContent="Done! Download kore ne ❤"; lyricEl.innerHTML="I'LL GIVE IT TO<br>SOMEONE<br>SPECIAL";
+}
+function retake(){ photos=[null,null,null,null,null,null]; current=0; taking=false; document.getElementById('leftTitle').innerHTML="6 POSES<br>1 SONG<br>2 CITIES"; lyricEl.innerHTML=lyrics[0]; poseInfo.textContent="Pose 1 / 6"; statusEl.textContent="Press START to begin"; buildStrip(); initCam(); }
+async function copyShareLink(){
+  if(!photos[0]){
+    const invite=location.href.split('#')[0];
+    await navigator.clipboard.writeText(invite);
+    document.getElementById('linkBox').style.display='block';
+    document.getElementById('linkBox').innerHTML=`Invite link copy! Friend ke pathao:<br><b>${invite}</b>`;
+    alert("Invite link copy hoye geche!"); return;
+  }
+  statusEl.textContent="Link banacchi...";
+  const small=[];
+  for(let i=0;i<3;i++){
+    if(!photos[i]){ small.push(null); continue; }
+    const img=new Image(); img.src=photos[i]; await new Promise(r=>img.onload=r);
+    const c=document.createElement('canvas'); c.width=320; c.height=240; const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,320,240);
+    small.push(c.toDataURL('image/jpeg',0.55));
+  }
+  const data={photos:small, name:myName, filter:filterMode};
+  const encoded=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
+  const link=location.href.split('#')[0]+'#half='+encoded;
+  try{ await navigator.clipboard.writeText(link); }catch(e){}
+  const box=document.getElementById('linkBox'); box.style.display='block';
+  box.innerHTML=`<b>✅ Link copy hoye geche!</b><br>Friend ke WhatsApp e patha. O khullei tor 3 ta dekhte pabe.`;
+  statusEl.textContent="Link ready! Friend ke patha ❤"; alert("Link copy hoye geche!");
+}
+function loadFromLink(){
+  if(!location.hash.startsWith('#half=')) return;
+  try{
+    const data=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(6))))));
+    if(data.photos){ photos[0]=data.photos[0]; photos[1]=data.photos[1]; photos[2]=data.photos[2]; friendName=data.name||'You'; myName='Friend'; document.getElementById('friendInfo').textContent=`${friendName} er 3 ta load hoye geche! Ebar tumi 4-6 tolo.`; document.getElementById('leftTitle').innerHTML="FRIEND'S HALF<br>IS HERE!"; statusEl.textContent="Friend er half eshe geche! START chap"; buildStrip(); }
+  }catch(e){}
+}
+async function downloadStrip(){
+  if(!photos[0]){ alert("Age chobi tolo!"); return; }
+  const c=document.createElement('canvas'); c.width=920; c.height=760; const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,920,760);
+  const order=[0,3,1,4,2,5];
+  for(let idx=0;idx<6;idx++){ const i=order[idx]; const col=idx%2, row=Math.floor(idx/2); const x=20+col*440, y=20+row*240; ctx.fillStyle='#000'; ctx.fillRect(x,y,430,220); if(photos[i]){ const img=new Image(); img.src=photos[i]; await new Promise(r=>img.onload=r); if(filterMode==='bw') ctx.filter='grayscale(1) contrast(1.15)'; else ctx.filter='contrast(1.08) saturate(1.25)'; ctx.drawImage(img,x,y,430,220); ctx.filter='none'; } ctx.fillStyle='#fff'; ctx.font='bold 18px Arial'; ctx.fillText(String(i+1),x+400,y+25); }
+  const a=document.createElement('a'); a.download='other-half-3x3-colour.jpg'; a.href=c.toDataURL('image/jpeg',0.95); a.click();
+}
+buildStrip(); initCam(); loadFromLink();
+</script>
+</body>
+</html>
