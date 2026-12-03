@@ -145,20 +145,13 @@ async function startBooth(){
 }
 function retake(){ photos=[null,null,null,null,null,null]; taking=false; document.getElementById('lyric').innerHTML=lyrics[0]; document.getElementById('poseInfo').textContent="Pose 1 / 6"; document.getElementById('status').textContent="Press START to begin"; document.getElementById('poseLabel').textContent="POSE 1 - Heart"; buildStrip(); }
 async function copyShareLink(){
-  if(!photos[0]){ const invite=location.href.split('#')[0]; await navigator.clipboard.writeText(invite); alert("Take 3 photos first! Invite link copied."); return; }
-  document.getElementById('status').textContent="Making short link...";
+  if(!photos[0]){ await navigator.clipboard.writeText(location.href.split('#')[0]); alert("Take 3 photos first!"); return; }
   const data={photos:photos.slice(0,3), name:myName, filter:filterMode};
   const half=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-  const longLink=location.href.split('#')[0]+'#half='+encodeURIComponent(half);
-  try{
-    const r=await fetch('https://cleanuri.com/api/v1/shorten',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'url='+encodeURIComponent(longLink)});
-    const j=await r.json();
-    if(j.result_url){
-      await navigator.clipboard.writeText(j.result_url);
-      document.getElementById('status').textContent="Short link copied! Send to friend";
-      alert("Short link copied!");
-      return;
-    }
+  const link=location.href.split('#')[0]+'#half='+encodeURIComponent(half);
+  await navigator.clipboard.writeText(link);
+  alert("Link copied! Friend ke pathiye de, khule jabe!");
+}
     throw new Error('no short');
   }catch(e){
     await navigator.clipboard.writeText(longLink);
